@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoScan AI - Trợ lý Phân loại Rác & Sống Xanh</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Thư viện vẽ biểu đồ Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">🌱 <span>EcoScan AI</span></div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="scan">📷 Quét Rác AI</button>
+      <button class="tab-btn" data-tab="carbon">📊 Dấu Chân Carbon</button>
+      <button class="tab-btn" data-tab="map">📍 Điểm Thu Gom</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: QUÉT RÁC BẰNG AI -->
+    <section id="tab-scan" class="tab-content active">
+      <div class="hero-text">
+        <h1>Nhận diện & Phân loại Rác thải Thông minh</h1>
+        <p>Đưa rác thải lên trước Camera hoặc tải ảnh lên để AI hướng dẫn phân loại và tái chế ngay lập tức.</p>
+      </div>
+
+      <div class="scan-grid">
+        <div class="card camera-card">
+          <div class="preview-box">
+            <video id="camera-stream" autoplay playsinline></video>
+            <img id="image-preview" alt="Ảnh xem trước" hidden>
+            <div id="placeholder-text">Chưa có ảnh. Hãy bật Camera hoặc chọn ảnh từ máy.</div>
+          </div>
+          <canvas id="capture-canvas" hidden></canvas>
+
+          <div class="btn-group">
+            <button id="btn-start-cam" class="btn secondary">🎥 Bật Camera</button>
+            <button id="btn-capture" class="btn primary" disabled>📸 Chụp & Phân tích</button>
+            <label for="file-upload" class="btn outline">📁 Tải ảnh lên</label>
+            <input type="file" id="file-upload" accept="image/*" hidden>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <h2>Kết quả phân tích từ AI</h2>
+          <div id="scan-loading" class="loading" hidden>
+            <div class="spinner"></div>
+            <p>EcoScan AI đang quan sát và phân loại...</p>
+          </div>
+          <div id="scan-empty" class="empty-state">
+            Kết quả phân loại thùng rác, thời gian phân hủy và ý tưởng tái chế sẽ hiển thị ở đây.
+          </div>
+          <div id="scan-result" hidden>
+            <div class="result-header">
+              <span id="res-item" class="item-name"></span>
+              <span id="res-category" class="badge"></span>
+            </div>
+            <div class="meta-grid">
+              <div class="meta-box">
+                <small>Thùng rác gợi ý</small>
+                <strong id="res-bin"></strong>
+              </div>
+              <div class="meta-box">
+                <small>Thời gian phân hủy</small>
+                <strong id="res-time"></strong>
+              </div>
+            </div>
+            <div class="tips-box">
+              <h3>💡 Gợi ý tái chế & xử lý sáng tạo:</h3>
+              <ul id="res-tips"></ul>
+            </div>
+            <div class="fun-fact">
+              <strong>🌍 Góc xanh:</strong> <span id="res-fact"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TÍNH DẤU CHÂN CARBON -->
+    <section id="tab-carbon" class="tab-content">
+      <div class="hero-text">
+        <h1>Tính toán Dấu chân Carbon Cá nhân</h1>
+        <p>Ước tính lượng khí thải CO₂ hàng tháng từ thói quen sinh hoạt của bạn và nhận thử thách sống xanh từ AI.</p>
+      </div>
+
+      <div class="scan-grid">
+        <div class="card">
+          <h2>Thói quen hàng tuần của bạn</h2>
+          <form id="carbon-form">
+            <div class="form-group">
+              <label>Số chai nhựa / ly nhựa dùng mỗi tuần:</label>
+              <input type="number" id="in-plastic" min="0" value="5">
+            </div>
+            <div class="form-group">
+              <label>Số ngày đi học bằng xe máy/ô tô (có người chở):</label>
+              <input type="number" id="in-vehicle" min="0" max="7" value="4">
+            </div>
+            <div class="form-group">
+              <label>Số giờ dùng điều hòa / máy lạnh mỗi ngày:</label>
+              <input type="number" id="in-ac" min="0" max="24" value="4">
+            </div>
+            <div class="form-group">
+              <label>Số bữa ăn có nhiều thịt đỏ (bò, heo) mỗi tuần:</label>
+              <input type="number" id="in-meat" min="0" max="21" value="6">
+            </div>
+            <button type="submit" class="btn primary full-width">🧮 Tính toán & Xin lời khuyên AI</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Biểu đồ phát thải CO₂ (kg/tháng)</h2>
+          <div class="chart-wrapper">
+            <canvas id="carbon-chart"></canvas>
+          </div>
+          <div id="carbon-summary" class="carbon-summary">
+            Tổng ước tính: <strong id="total-co2">0</strong> kg CO₂ / tháng
+          </div>
+          <div id="ai-advice-box" class="tips-box" hidden>
+            <h3>🤖 Lộ trình xanh từ EcoScan AI:</h3>
+            <div id="ai-advice-content"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ĐIỂM THU GOM TÁI CHẾ -->
+    <section id="tab-map" class="tab-content">
+      <div class="hero-text">
+        <h1>Bản tin Điểm Thu Gom Xanh tại Trường</h1>
+        <p>Lưu giữ các vị trí đặt thùng thu gom pin cũ, giấy vụn và chai nhựa để cả lớp cùng hành động.</p>
+      </div>
+      <div class="points-grid">
+        <div class="card point-card">
+          <div class="point-icon">🔋</div>
+          <h3>Điểm thu gom Pin cũ</h3>
+          <p><strong>Vị trí:</strong> Sảnh tầng 1, cạnh phòng Y tế / Đoàn trường.</p>
+          <p><strong>Lưu ý:</strong> Không bỏ pin vào thùng rác sinh hoạt vì chứa kim loại nặng gây hại nguồn nước.</p>
+        </div>
+        <div class="card point-card">
+          <div class="point-icon">📄</div>
+          <h3>Góc Kế hoạch nhỏ (Giấy vụn)</h3>
+          <p><strong>Vị trí:</strong> Cuối hành lang mỗi lớp học & Nhà kho Đội.</p>
+          <p><strong>Lưu ý:</strong> Giữ giấy khô, phẳng, không dính dầu mỡ hoặc thức ăn thừa.</p>
+        </div>
+        <div class="card point-card">
+          <div class="point-icon">🧴</div>
+          <h3>Thùng Chai nhựa & Lon nhôm</h3>
+          <p><strong>Vị trí:</strong> Khu vực căn tin và sân thể dục.</p>
+          <p><strong>Lưu ý:</strong> Đổ hết nước thừa và bóp dẹp chai trước khi bỏ vào thùng tái chế.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SỬA THÔNG TIN NHÓM / TRƯỜNG TẠI ĐÂY -->
+  <footer class="footer">
+    <p><strong>Dự án: EcoScan AI</strong> | Hạng mục 3: Sản phẩm Công nghệ số (Chủ đề Môi trường)</p>
+    <p>Thực hiện bởi: <strong>[Tên Nhóm Của Bạn]</strong> - Lớp: <strong>[Lớp]</strong> - Trường: <strong>[Tên Trường]</strong> | GVHD: <strong>[Tên Giáo Viên]</strong></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
